@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Netflix Chat Bot</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #141414;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #e50914;
+    }
+    #chatBox {
+      width: 550px;
+      height: 450px;
+      background: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 8px;
+      overflow-y: scroll;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .message {
+      margin: 10px 0;
+      line-height: 1.4;
+    }
+    .user {
+      color: #00bfff;
+      text-align: right;
+    }
+    .bot {
+      color: #ff9900;
+      text-align: left;
+    }
+    #userInput {
+      width: 380px;
+      padding: 10px;
+      border-radius: 4px;
+      border: none;
+    }
+    #sendBtn {
+      padding: 10px 15px;
+      margin-left: 5px;
+      border: none;
+      border-radius: 4px;
+      background: #e50914;
+      color: #fff;
+      cursor: pointer;
+    }
+    .poster {
+      width: 120px;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin: 5px;
+      display: inline-block;
+    }
+    .poster-container {
+      margin-top: 5px;
+      text-align: left;
+    }
+    .show-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+    .title {
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .rating {
+      color: gold;
+      margin: 3px 0;
+    }
+    .trailer {
+      margin-top: 3px;
+      color: #00bfff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Netflix Bot 🍿</h1>
+  <div id="chatBox"></div>
+  <input type="text" id="userInput" placeholder="Search a genre or movie...">
+  <button id="sendBtn">Send</button>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const shows = [
+      { title: "Extraction", genre: "action", poster: "https://m.media-amazon.com/images/M/MV5BZWYxZTI0NTUtNWRkMC00Y2Y2LWI1ZjgtZTQ0MzM5MDhmMzQyXkEyXkFqcGc@._V1_.jpg", rating: 4.2, trailer: "https://www.youtube.com/watch?v=L6P3nI6VnlY" },
+      { title: "The Old Guard", genre: "action", poster: "https://m.media-amazon.com/images/M/MV5BZDlmMWQ0MTktMTQzOC00Njg3LTg0MWUtZWIxY2Q0ZGEwZTAzXkEyXkFqcGc@._V1_.jpg", rating: 4.0, trailer: "https://www.youtube.com/watch?v=aK-X2d0lJ3k" },
+      { title: "Money Heist", genre: "drama", poster: "https://m.media-amazon.com/images/M/MV5BZGY0Y2E5ODgtNjA5ZC00NzZhLThhNDUtNTlmZTI2ZTAwMjM0XkEyXkFqcGc@._V1_.jpg", rating: 4.8, trailer: "https://www.youtube.com/watch?v=6L9Vo3DsVSc" },
+      { title: "The Crown", genre: "drama", poster: "https://m.media-amazon.com/images/M/MV5BMjQ1MjI3NTg5OV5BMl5BanBnXkFtZTgwODg0NTA0MjI@._V1_.jpg", rating: 4.5, trailer: "https://www.youtube.com/watch?v=JWtnJjn6ng0" },
+      { title: "Bird Box", genre: "horror", poster: "https://m.media-amazon.com/images/M/MV5BMjQyMTYzMTAzNl5BMl5BanBnXkFtZTgwNzQyNTM3NjM@._V1_.jpg", rating: 3.9, trailer: "https://www.youtube.com/watch?v=o2AsIXSh2xo" },
+      { title: "The Platform", genre: "horror", poster: "https://m.media-amazon.com/images/M/MV5BODI4YjllMTQtOTdiYi00OTg1LWIzMDEtNzdiOTcwYzYwZmFmXkEyXkFqcGc@._V1_.jpg", rating: 4.1, trailer: "https://www.youtube.com/watch?v=dr8e3J5tlS4" },
+      { title: "To All the Boys I’ve Loved Before", genre: "romance", poster: "https://m.media-amazon.com/images/M/MV5BMjI2NTYyODQwMF5BMl5BanBnXkFtZTgwNTg2NzM4NTM@._V1_.jpg", rating: 4.3, trailer: "https://www.youtube.com/watch?v=2S1d35zD5kM" },
+      { title: "The Kissing Booth", genre: "romance", poster: "https://m.media-amazon.com/images/M/MV5BMjM1Njk1NTkzNV5BMl5BanBnXkFtZTgwNDY0OTYyNjM@._V1_.jpg", rating: 3.8, trailer: "https://www.youtube.com/watch?v=7YaNc3LwVJo" }
+    ];
+
+    function appendMessage(sender, text, results = []) {
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message", sender);
+      msgDiv.innerText = text;
+      chatBox.appendChild(msgDiv);
+
+      results.forEach(show => {
+        const showDiv = document.createElement("div");
+        showDiv.classList.add("show-info");
+
+        const img = document.createElement("img");
+        img.src = show.poster;
+        img.classList.add("poster");
+
+        const title = document.createElement("div");
+        title.classList.add("title");
+        title.innerText = show.title;
+
+        const rating = document.createElement("div");
+        rating.classList.add("rating");
+        rating.innerText = "⭐ ".repeat(Math.round(show.rating)) + ` (${show.rating})`;
+
+        const trailer = document.createElement("a");
+        trailer.classList.add("trailer");
+        trailer.href = show.trailer;
+        trailer.target = "_blank";
+        trailer.innerText = "Watch Trailer";
+
+        showDiv.appendChild(img);
+        showDiv.appendChild(title);
+        showDiv.appendChild(rating);
+        showDiv.appendChild(trailer);
+        chatBox.appendChild(showDiv);
+      });
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function botResponse(input) {
+      input = input.toLowerCase();
+      let results = shows.filter(show =>
+        show.genre.includes(input) || show.title.toLowerCase().includes(input)
+      );
+
+      if (results.length > 0) {
+        appendMessage("bot", `Here are some results for "${input}":`, results);
+      } else {
+        appendMessage("bot", `Sorry, I couldn't find anything for "${input}". Try Action, Drama, Horror, or Romance.`);
+      }
+    }
+
+    appendMessage("bot", "Hi! I'm your Netflix bot 🎬. Type a genre or movie name to get recommendations with ratings and trailers!");
+
+    sendBtn.addEventListener("click", () => {
+      const text = userInput.value.trim();
+      if (!text) return;
+      appendMessage("user", text);
+      setTimeout(() => botResponse(text), 500);
+      userInput.value = "";
+    });
+
+    userInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendBtn.click();
+    });
+  </script>
+</body>
+</html>
